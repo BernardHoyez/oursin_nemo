@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#2c3e50">
+  <title>oursin_nemo</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="apple-touch-icon" href="manifest.json">
+</head>
+<body>
+  <header>oursin_nemo — Contour fossile oursin</header>
+
+  <div id="install-bar" class="install-bar hidden">
+    <div><strong>Installer l'application ?</strong><br><small>Ajouter « oursin_nemo » à l'écran d'accueil</small></div>
+    <button id="btn-install" class="btn btn-primary">Installer</button>
+  </div>
+
+  <main>
+    <!-- ÉTAPE 1 : IMAGE -->
+    <section id="step-image">
+      <h2>1. Charger ou prendre une photo</h2>
+      <div class="row">
+        <div class="col">
+          <input type="file" id="file-input" accept="image/*">
+          <p class="small-note">Ou utilisez l'appareil photo :</p>
+        </div>
+      </div>
+      <div class="camera-wrap">
+        <video id="cam-video" autoplay playsinline muted></video>
+        <button id="capture-btn" class="btn btn-primary" style="position:absolute; right:12px; top:50%; transform:translateY(-50%);">📷 Capturer</button>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 2 : CALIBRATION -->
+    <section id="step-calib" class="hidden">
+      <h2>2. Étalonnage (règle graduée)</h2>
+      <p class="small-note">Cliquez sur deux graduations de la règle (ex. 0 mm et 50 mm), puis saisissez leurs valeurs.</p>
+      <div class="ctrl-group">
+        <div class="row">
+          <div class="col">
+            <label>Point 1 (px) : cliquez sur l'image</label>
+            <input type="number" id="cal-mm1" placeholder="mm (ex. 0)">
+          </div>
+          <div class="col">
+            <label>Point 2 (px) : cliquez sur l'image</label>
+            <input type="number" id="cal-mm2" placeholder="mm (ex. 50)">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col" style="flex:1 1 100%;">
+            <label>Échelle calculée : <span id="scale-display" style="font-weight:700;color:var(--primary)">— mm/px</span></div>
+          </div>
+        </div>
+        <p id="cal-hint" class="small-note" style="color:var(--primary)">⏳ En attente des 2 clics sur l'image...</p>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 3 : DÉTECTION -->
+    <section id="step-detect" class="hidden">
+      <h2>3. Détection du contour et axe de symétrie</h2>
+      <canvas id="main-canvas"></canvas>
+
+      <div class="ctrl-group">
+        <div class="row">
+          <div class="col">
+            <label>Seuil (noir = fossile)</label>
+            <input type="range" id="thresh" min="0" max="255" value="128">
+          </div>
+          <div class="col">
+            <label>Simplification (px)</label>
+            <input type="range" id="simplify" min="0" max="5" value="1" step="0.5">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col">
+            <button id="btn-detect" class="btn btn-primary">Détecter le contour</button>
+            <button id="btn-auto-axis" class="btn btn-secondary">Axe Y auto</button>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col" style="flex:1 1 100%;">
+            <label>Position de l'axe Y (px horizontal) : <span id="axis-val" style="font-weight:700">—</span></label>
+            <input type="range" id="axis-x" min="0" max="1000" value="500">
+          </div>
+        </div>
+        <div class="row">
+          <div class="col" style="flex:1 1 100%;">
+            <label>Origine (intersection contour / axe Y) : <span id="orig-val" style="font-weight:700">—</span></label>
+            <input type="range" id="origin-y" min="0" max="1000" value="500">
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <div class="col" style="flex:1 1 100%;">
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <button id="btn-validate" class="btn btn-success">✅ Valider</button>
+            <button id="btn-refuse" class="btn btn-danger">❌ Refuser</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ÉTAPE 4 : RÉSULTATS -->
+    <section id="step-result" class="hidden">
+      <h2>4. Coordonnées (mm) — Origine = intersection contour / axe Y</h2>
+      <div class="row">
+        <div class="col">
+          <button id="btn-export-json" class="btn btn-secondary">💾 Exporter JSON</button>
+          <button id="btn-export-csv" class="btn btn-secondary">📊 Exporter CSV</button>
+          <button id="btn-save-db" class="btn btn-primary">🗄️ Enregistrer (IndexedDB)</button>
+        </div>
+      </div>
+      <div id="stats" style="margin:8px 0; font-size:0.9rem;">
+        <strong>Points :</strong> <span id="nb-points">0</span> &nbsp;|&nbsp;
+        <strong>Échelle :</strong> <span id="scale-result">—</span> mm/px &nbsp;|&nbsp;
+        <strong>Origine (mm) :</strong> (<span id="ox">0</span>, <span id="oy">0</span>)
+      </div>
+      <table id="coord-table">
+        <thead><tr><th>#</th><th>X (mm)</th><th>Y (mm)</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
